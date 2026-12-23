@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>車位登記</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0a56b8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="車位登記"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181d);--ink:light-dark(#10161d,#f1f4f7);--sub:light-dark(#55606c,#a9b4bf);--line:light-dark(#d5dbe1,#343c45);--blue:light-dark(#0a56b8,#0d4c9c);--act:light-dark(#0a56b8,#8dbdff);--soft:light-dark(#eef2f6,#20262d);--red:light-dark(#b3202a,#ff9a9a);--yel:#ffd21f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{min-height:46px;border:0;border-radius:10px;padding:8px 16px;font-weight:600;cursor:pointer;background:var(--soft)}
+.go{background:var(--blue);color:#fff}.del{color:var(--red)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.in{max-width:760px;margin:auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--blue);color:#fff;padding-block:20px 18px;position:sticky;top:0;z-index:2}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.p{flex:none;width:46px;height:46px;border:3px solid #fff;border-radius:9px;display:grid;place-items:center;font:800 30px/1 Arial,sans-serif}
+h1{font-size:28px;line-height:1.1;margin:0}.top>div{flex:1}.top button{background:#fff;color:#0a56b8;flex:none}.top small{font-size:14px;display:block;margin-top:3px}
+#q{width:100%;height:50px;border:0;border-radius:10px;padding:0 16px;font-size:18px;background:#fff;color:#10161d}
+#q::placeholder{color:#5b6671}
+</style>
+<header><div class="in"><div class="top"><span class="p" aria-hidden="true">P</span><div><h1>車位登記</h1><small id="hint">資料加密存在這支手機</small></div><button id="set">設定</button></div>
+<input id="q" type="search" aria-label="搜尋" placeholder="搜尋戶號、車號、車位、稱呼" autocomplete="off"></div></header>
+<style>
+main{padding-bottom:110px}.bar{display:flex;justify-content:space-between;align-items:center;padding-block:10px;color:var(--sub);font-size:15px}
+select{font:inherit;font-size:17px;color:inherit;background:var(--bg);border:1px solid var(--sub);border-radius:9px;height:48px;padding:0 10px}.bar{flex-wrap:wrap;gap:8px}.fl{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.bar select{height:44px;font-size:16px;width:100%}
+ul{list-style:none;margin:0;padding:0;border-top:3px solid var(--line)}
+li button{width:100%;display:block;text-align:start;background:none;border-radius:0;border-bottom:3px solid var(--line);padding:14px 2px;font-weight:400}
+.hd{display:flex;align-items:baseline;gap:10px}.hd b{font-size:21px;overflow-wrap:anywhere}.hd i{font-style:normal;font-size:17px}.hd small{margin-inline-start:auto;flex:none;font-size:15px;color:var(--sub)}
+.set{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;margin-top:9px;align-items:baseline}.set>span:first-child{color:var(--sub);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:7px}.tags span{font-size:17px;padding:2px 9px;border-radius:6px;background:var(--soft);overflow-wrap:anywhere}
+.tags .pl{background:#fff;color:#111;border:2px solid #111;font:700 18px/1.3 "Arial Narrow",Arial,sans-serif;letter-spacing:.03em}.tags .bad{outline:2px dashed var(--red);outline-offset:1px}.memo{display:block;margin-top:9px;font-size:15px;color:var(--sub);overflow-wrap:anywhere}#warn{color:var(--red);font-size:15px;margin:0 0 12px;white-space:pre-line}#warn:empty{display:none}.st{border-radius:6px;padding:1px 8px;font-size:14px;font-weight:600;flex:none;border:1px solid var(--act);color:var(--act)}.st.in1{background:var(--blue);border-color:var(--blue);color:#fff}.fi{display:grid;place-items:center;min-height:50px;border:2px dashed var(--act);color:var(--act);border-radius:9px;margin-bottom:6px;cursor:pointer;position:relative}.fi input{position:absolute;inset:0;opacity:0;width:100%!important;height:100%!important;margin:0!important;cursor:pointer}.fi:focus-within{outline:3px solid var(--yel);outline-offset:2px}.lv{min-height:50px;display:flex;align-items:center;gap:10px;border:1px solid var(--sub);border-radius:9px;padding:0 14px}.lv input{width:22px;height:22px;flex:none;accent-color:#0a56b8}.lv:has(:checked){border:2px solid var(--act);background:var(--soft)}.jr{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) 46px;gap:8px;align-items:center;margin-bottom:8px}.jr select{width:100%}.jr button{padding:0;font-size:22px}#ja{background:none;color:var(--act);padding:4px 0;margin-bottom:10px;min-height:44px}.tags .hit{background:var(--yel);color:#111}.tags .no{background:none;padding-inline:0;color:var(--sub);font-size:15px}
+#none{padding:48px 0;text-align:center;color:var(--sub)}
+</style>
+<style>
+#lock{position:fixed;inset:0;z-index:9;background:var(--blue);color:#fff;overflow:auto;padding:max(40px,8vh) 20px 40px}#lock[hidden]{display:none}#lock .bx{max-width:420px;margin:auto}
+#lock h1{margin:18px 0 8px;font-size:32px}#lock input{width:100%;height:52px;border:0;border-radius:10px;padding:0 14px;font-size:18px;background:#fff;color:#10161d}#lock label input{margin-top:4px;border:0;background:#fff}
+#lock button{width:100%;margin-top:10px}#lgo{background:var(--yel);color:#10161d}#lre{background:none;color:#fff;text-decoration:underline}#lerr{font-weight:700;min-height:1.5em;margin:10px 0 0}#ios{background:#fff;color:#10161d;border-radius:10px;padding:12px 14px;margin:0 0 16px}#ios[hidden]{display:none}
+#sd button{width:100%;margin-bottom:10px}#sd p{margin:0 0 14px}
+</style>
+<div id="lock"><form class="bx" id="lf"><span class="p" aria-hidden="true">P</span><h1>車位登記</h1><p id="lmsg">載入中…</p>
+<p id="ios" hidden>請先加入主畫面：按 Safari 的「分享」，選「加入主畫面」，再從主畫面的圖示打開並設定密碼。在這裡建立的資料不會帶過去。</p>
+<label>密碼<input id="p1" type="password" autocomplete="current-password"></label><label id="p2l" hidden>再輸入一次<input id="p2" type="password" autocomplete="new-password"></label>
+<p id="lerr" role="alert"></p><button id="lgo">打開</button><button type="button" id="lre">從備份檔還原</button></form></div>
+<main class="in"><div class="bar"><span id="n" role="status"></span><button id="im">匯入整份資料</button><span class="fl"><select id="fs" aria-label="篩選入住狀態"><option value="">全部狀態</option><option>已入住</option><option>未入住</option></select><select id="fb" aria-label="篩選棟別"></select></span></div><ul id="list"></ul><p id="none" hidden>找不到符合的登記</p></main>
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-block:12px}
+nav .in{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#toast{position:fixed;left:16px;right:16px;bottom:86px;max-width:460px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 8px 6px 16px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+#toast[hidden]{display:none}#toast button{background:none;text-decoration:underline}
+dialog{width:min(560px,100%);max-width:none;max-height:92dvh;overflow:auto;margin:auto auto 0;border:0;border-radius:18px 18px 0 0;padding:22px 18px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}h2:focus{outline:0}h2{margin:0 0 14px;font-size:23px;line-height:1.2}
+label{display:block;font-weight:600;margin-bottom:14px}label input:not([type=checkbox],[type=radio]){display:block;width:100%;height:48px;margin-top:4px;border:1px solid var(--sub);border-radius:9px;padding:0 12px;background:var(--bg);font-size:18px}
+.half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.two select{display:block;width:100%;margin-top:4px}#oth[hidden]{display:none}textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--sub);border-radius:9px;padding:10px 12px;background:var(--bg);color:inherit;font:inherit;font-size:18px;line-height:1.5;resize:vertical;min-height:112px}
+label em{font-style:normal;font-weight:400;color:var(--sub);float:right}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1}
+#err{color:var(--red);margin:0 0 12px;font-weight:600}#err:empty{display:none}
+.ck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.ck label{margin:0;min-height:44px;display:flex;align-items:center;gap:6px;font-size:15px}.ck input{width:20px;height:20px;flex:none;accent-color:#0a56b8}
+#pics img{width:100%;display:block;border:1px solid var(--line);margin-bottom:8px}#pics button{width:100%;margin-bottom:16px}
+.note{color:var(--sub);font-size:14px;margin:0 0 12px}
+@media(min-width:620px){dialog{margin:auto;border-radius:18px}}
+</style>
+<nav><div class="in"><button id="out">匯出圖片</button><button id="add" class="go">新增／補登</button></div></nav>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">復原</button></div>
+<dialog id="ed" aria-labelledby="edh"><form id="f" novalidate><h2 id="edh" tabindex="-1" autofocus></h2>
+<div class="two"><label>棟別<select id="bld"></select></label><label>樓層<select id="flr"></select></label>
+<label>稱呼<input id="sur" autocomplete="off" maxlength="10" placeholder="王先生"></label></div>
+<label id="oth" hidden>其他戶號<input id="unit" autocomplete="off" autocapitalize="characters" placeholder="自行輸入"></label><p class="note" id="full"></p><div id="js"></div><button type="button" id="ja">＋ 加通戶（左右或上下）</button>
+<label class="lv"><input type="checkbox" id="live">已入住</label>
+<div class="half"><label>車位<em id="ns"></em><textarea id="spaces" rows="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="448&#10;903-1"></textarea></label>
+<label>車號<em id="np"></em><textarea id="plates" rows="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC-1234&#10;DEF-5678"></textarea></label></div>
+<p class="note">一行一個，或用空格、逗號隔開。車位只打數字就會自動帶出樓層。</p><p id="warn" role="status"></p><label>備註<input id="memo" autocomplete="off" maxlength="300" placeholder="可留空，例如 黑色轎車"></label>
+<p id="err" role="alert"></p><div class="row"><button type="button" id="rm" class="del">刪除整戶</button><button type="button" id="cx">取消</button><button class="go">儲存</button></div></form></dialog>
+<dialog id="pd" aria-labelledby="pdh"><h2 id="pdh" tabindex="-1" autofocus>匯入整份資料</h2><p class="note">選檔案，或把內容貼在下面，會自動拆成各戶。內容只在這支手機處理，不會上傳。</p>
+<label class="fi">選擇檔案<input type="file" id="file" accept=".txt,.csv,.docx,.xlsx"></label><p class="note">支援 Word（.docx）、Excel（.xlsx）、.csv 和 .txt</p>
+<textarea id="raw" rows="9" autocomplete="off" spellcheck="false" aria-label="整份資料" placeholder="C1-09&#10;B3-503,505&#10;ABC-1234"></textarea><p id="sum" role="status" style="white-space:pre-line;margin:12px 0"></p>
+<label id="ml">怎麼放進清單<select id="md" style="display:block;width:100%;margin-top:4px"><option value="m">合併：保留現有資料，只補上新的</option><option value="r">取代：清掉現有資料</option></select></label><div class="row"><button id="pcx">取消</button><button id="pgo" class="go">讀取</button></div></dialog>
+<dialog id="sd" aria-labelledby="sdh"><h2 id="sdh" tabindex="-1" autofocus>設定</h2><p id="bk" class="note"></p>
+<button id="bgo" class="go">備份到檔案</button><button id="bre">從備份檔還原</button><button id="cpw">更改密碼</button><button id="lnow">立即鎖定</button><button id="sx">關閉</button></dialog>
+<dialog id="rd" aria-labelledby="rdh"><form id="rf"><h2 id="rdh" tabindex="-1" autofocus>從備份檔還原</h2><p class="note">會取代這支手機上目前的全部資料。還原後，打開的密碼會變成備份時用的密碼。</p>
+<label class="fi"><span id="rn">選擇備份檔</span><input type="file" id="rfile"></label><label>備份時的密碼<input id="rp" type="password" autocomplete="off"></label><p id="rerr" class="del" role="alert"></p><div class="row"><button type="button" id="rx">取消</button><button class="go">還原</button></div></form></dialog>
+<dialog id="cd" aria-labelledby="cdh"><form id="cf"><h2 id="cdh" tabindex="-1" autofocus>更改密碼</h2><label>目前密碼<input id="c0" type="password" autocomplete="current-password"></label><label>新密碼（至少 8 個字）<input id="c1" type="password" autocomplete="new-password"></label><label>再輸入一次新密碼<input id="c2" type="password" autocomplete="new-password"></label><p class="note">舊的備份檔仍然要用舊密碼打開，改完請重新備份。</p><p id="cerr" class="del" role="alert"></p><div class="row"><button type="button" id="cxx">取消</button><button class="go">更改</button></div></form></dialog>
+<dialog id="ex" aria-labelledby="exh"><h2 id="exh" tabindex="-1" autofocus>匯出圖片</h2><p class="note" id="scope"></p>
+<label>匯出哪些住戶<select id="es" style="display:block;width:100%;margin-top:4px"><option value="">全部（已入住和未入住）</option><option value="已入住">只要已入住</option><option value="未入住">只要未入住</option></select></label>
+<div class="ck" id="cols"></div><p class="note">稱呼和入住狀態預設不放，自己核對時再勾選；備註不會匯出。圖片傳出去就收不回來，只放對方需要的欄位。</p>
+<div id="pics"></div><button id="exx" style="width:100%">關閉</button></dialog>
+<script>{
+const $=i=>document.getElementById(i),F=[['unit','戶號'],['sur','稱呼'],['spaces','車位'],['plates','車號'],['live','入住狀態']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),norm=s=>s.toUpperCase().replace(/[\s\-－]/g,'');
+const LV=[[4,73,376],[3,441,722],[2,793,1083],[1,1097,1172]];
+const sp=x=>{const m=/^(?:B([1-4])F?-?)?(\d{2,4})(-\d{1,2})?$/.exec(x);if(!m)return[x,'格式看不懂'];const n=+m[2],l=LV.find(v=>n>=v[1]&&n<=v[2]),t=String(n).padStart(3,'0')+(m[3]||'');if(!l)return[(m[1]?`B${m[1]}-`:'')+t,'不在車位編號範圍內'];if(m[1]&&+m[1]!=l[0])return[`B${m[1]}-${t}`,`這個號碼應該在 B${l[0]}`];return[`B${l[0]}-${t}`,'']};
+const pl=x=>{const m=/^([A-Z]{2,3})(\d{3,4})$/.exec(x),v=m?m[1]+'-'+m[2]:x;return[v,/^(?=.*[A-Z])(?=.*\d)([A-Z0-9]{2,3}-[A-Z0-9]{3,4}|\d{4}-[A-Z0-9]{2})$/.test(v)?'':/^\d+$/.test(v)?'只有數字，可能不完整':'車號格式不對，請再核對']};
+const fix={spaces:sp,plates:pl},why=(k,x)=>fix[k](x)[1];
+const split=(t,k)=>{const seen=new Set;return t.toUpperCase().split(/[\s,，、;；]+/).filter(Boolean).map(x=>fix[k](x)[0]).filter(x=>!seen.has(norm(x))&&seen.add(norm(x)))};
+const BL={B:26,C1:27,C2:27,D1:30,D2:30,E1:30,E2:30,F1:27,F2:27,G:26},pad=n=>String(n).padStart(2,'0');
+let homes=[];
+const getL=()=>$('live').checked?'已入住':'',setL=v=>{$('live').checked=v=='已入住'};
+let dm=new Set;const isDup=(k,x)=>dm.has(k+'|'+norm(x)),findDup=l=>{const a=new Set,d=new Set;l.forEach(h=>['spaces','plates'].forEach(k=>h[k].forEach(x=>{const t=k+'|'+norm(x);a.has(t)?d.add(t):a.add(t)})));return d};
+const bads=h=>['spaces','plates'].reduce((n,k)=>n+h[k].filter(x=>why(k,x)||isDup(k,x)).length,0);
+const units=h=>[h.unit,...[].concat(h.joint||[])];
+const own=(h,u)=>units(h).some(x=>norm(x)==norm(u)),nm=h=>units(h).sort().join('＋');
+let adding=false,base={spaces:'',plates:'',sur:'',memo:'',live:''},cur=null,old=null,tm,urls=[],run=0;
+const parse=u=>{const m=/^([A-Z]\d?)-(\d\d)$/.exec(u);return m&&BL[m[1]]>=+m[2]&&+m[2]>=4?[m[1],m[2]]:null};
+const getU=()=>$('bld').value=='*'?$('unit').value.trim().toUpperCase():$('bld').value&&$('flr').value?$('bld').value+'-'+$('flr').value:'';
+const floors=(keep='')=>{const b=$('bld').value,used=new Set(homes.filter(h=>h!==cur).flatMap(units));$('oth').hidden=b!='*';$('flr').disabled=!BL[b];$('flr').innerHTML='<option value="">選擇</option>'+(BL[b]?Array.from({length:BL[b]-3},(_,i)=>pad(i+4)).map(f=>`<option value="${f}"${used.has(b+'-'+f)?(adding?'':' disabled'):''}>${f}${used.has(b+'-'+f)?' ✓':''}</option>`).join(''):'');$('flr').value=keep;fullU()};
+const fullU=()=>{const u=getU();$('full').textContent=u?`戶號：${u}`+(adding&&cur?'，已登記過，下面是現有資料，直接往下加就好':''):'選好棟別和樓層會自動帶出戶號'};
+const addJ=(u='')=>{const p=parse(u),d=document.createElement('div');d.className='jr';d.innerHTML=`<span>通</span><select aria-label="通戶棟別">${Object.keys(BL).map(b=>`<option>${b}</option>`).join('')}</select><select aria-label="通戶樓層"></select><button type="button" class="del" aria-label="移除這個通戶">×</button>`;const [b,f]=d.querySelectorAll('select'),fill=k=>{const used=new Set(homes.filter(h=>h!==cur).flatMap(units));f.innerHTML='<option value="">選擇樓層</option>'+Array.from({length:BL[b.value]-3},(_,i)=>pad(i+4)).map(n=>`<option value="${n}"${used.has(b.value+'-'+n)?' disabled':''}>${n}${used.has(b.value+'-'+n)?' ✓':''}</option>`).join('');f.value=k};b.value=p?p[0]:BL[$('bld').value]?$('bld').value:'B';fill(p?p[1]:'');b.onchange=()=>fill('');d.lastChild.onclick=()=>d.remove();$('js').append(d)};
+const setJ=l=>{$('js').innerHTML='';l.forEach(u=>addJ(u))},getJ=()=>[...$('js').children].map(d=>{const [b,f]=d.querySelectorAll('select');return f.value?b.value+'-'+f.value:''});
+const pick=()=>{if(adding){const u=getU(),t=u?homes.find(h=>own(h,u))||null:null;if(t!==cur){for(const k of['spaces','plates']){const had=new Set(split(base[k],k).map(norm)),ex=split($(k).value,k).filter(x=>!had.has(norm(x)));base[k]=t?t[k].join('\n'):'';const now=new Set(split(base[k],k).map(norm));$(k).value=[base[k],...ex.filter(x=>!now.has(norm(x)))].filter(Boolean).join('\n')+(t?'\n':'')}
+if(t||$('sur').value==base.sur)$('sur').value=t?t.sur:'';base.sur=t?t.sur:'';if(t||$('memo').value==base.memo)$('memo').value=t?t.memo:'';base.memo=t?t.memo:'';if(t||getL()==base.live)setL(t?t.live:'');base.live=t?t.live:'';cur=t;setJ(t?units(t).filter(x=>x!=u):[]);$('edh').textContent=t?'補登 '+nm(t):'新增住戶';$('rm').hidden=!t;$('err').textContent='';cnt()}else if(t&&getJ().includes(u))setJ(units(t).filter(x=>x!=u))}fullU()};
+const setU=u=>{const p=parse(u);$('bld').value=p?p[0]:u?'*':'';$('unit').value=p?'':u;floors(p?p[1]:'')};
+const hit=(c,q)=>q&&norm(c).includes(q),sum=(l,k)=>l.reduce((n,h)=>n+h[k].length,0);
+const shown=(fs=$('fs').value)=>{const q=norm($('q').value);const fb=$('fb').value;return homes.filter(h=>(!fs||(h.live=='已入住')==(fs=='已入住'))&&(!fb||(fb=='!'?bads(h)||!parse(h.unit):fb=='*'?!parse(h.unit):units(h).some(u=>parse(u)?.[0]==fb)))&&(!q||own(h,q.replace(/^([BG])1(\d\d)$/,'$1$2'))||[...units(h),h.sur,h.memo,...h.spaces,...h.plates].some(c=>hit(c,q)))).sort((a,b)=>a.unit.localeCompare(b.unit,'zh-Hant',{numeric:true}))};
+const tags=(l,q,c,k)=>`<span class="tags">${l.map(x=>`<span class="${c}${hit(x,q)?' hit':''}${why(k,x)||isDup(k,x)?' bad':''}">${esc(x)}</span>`).join('')||'<span class="no">未登記</span>'}</span>`;
+const draw=()=>{dm=findDup(homes);const s=shown(),q=norm($('q').value);$('n').textContent=(q?'找到':'共')+` ${s.length} 戶，${sum(s,'spaces')} 車位，${sum(s,'plates')} 台車`;$('none').hidden=!!s.length;
+$('list').innerHTML=s.map(h=>`<li><button data-id="${h.id}"><span class="hd"><b>${esc(nm(h))}</b><i>${esc(h.sur)}</i>${h.live=='已入住'?'<span class="st in1">已入住</span>':''}<small>${h.spaces.length} 位／${h.plates.length} 車</small></span><span class="set"><span>車位</span>${tags(h.spaces,q,'','spaces')}</span><span class="set"><span>車號</span>${tags(h.plates,q,'pl','plates')}</span>${h.memo?`<span class="memo">備註：${esc(h.memo)}</span>`:''}${bads(h)?`<span class="memo del">${bads(h)} 項待確認</span>`:''}</button></li>`).join('')};
+const toast=(m,u)=>{$('tmsg').textContent=m;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,6000)};
+const cnt=()=>{$('ns').textContent=split($('spaces').value,'spaces').length+' 個';$('np').textContent=split($('plates').value,'plates').length+' 台';$('warn').textContent=['spaces','plates'].flatMap(k=>split($(k).value,k).filter(x=>why(k,x)).map(x=>x+'：'+why(k,x))).join('\n');for(const k of['spaces','plates'])$(k).rows=Math.min(10,Math.max(4,$(k).value.split('\n').length+1))};
+const open=(h,v)=>{cur=h;adding=!h;base={spaces:'',plates:'',sur:'',memo:'',live:''};$('edh').textContent=h?'修改住戶':'新增住戶';setU((v||h)?.unit||'');setJ([].concat((v||h)?.joint||[]).filter(Boolean));$('memo').value=(v||h)?.memo||'';setL((v||h)?.live||'');$('sur').value=(v||h)?.sur||'';$('spaces').value=v?v.spaces:h?h.spaces.join('\n'):'';$('plates').value=v?v.plates:h?h.plates.join('\n'):'';$('rm').hidden=!h;$('err').textContent='';cnt();$('ed').showModal()};
+const parseAll=t=>{const out=[],skip=[];let h=null;
+for(const raw of t.normalize('NFKC').split(/\r?\n/)){const line=raw.trim();if(!line)continue;
+const m=/^(\*?)\s*([A-G])([12]?)(?:&([12]))?\s*-\s*(\d{1,2})(?![\d-])\s*(.*)$/i.exec(line);let rest=line;
+if(m){const L=m[2].toUpperCase(),one=L=='B'||L=='G',f='-'+pad(m[5]),u=L+(one?'':m[3])+f;h=out.find(x=>own(x,u));if(!h){h={unit:u,joint:m[4]?[L+m[4]+f]:[],sur:'',live:'',spaces:[],plates:[],memo:[]};out.push(h)}
+if(m[1])h.memo.push('原表有*');rest=m[6].trim();const w=/^(屋主千金|屋主|住戶)\s*(.*)$/.exec(rest);if(w){h.memo.push(w[1]);rest=w[2]}const nmx=/^(?!車[位號])([\u4e00-\u9fff?]{1,8})\s+(?=.*\d)(.+)$/.exec(rest);if(nmx&&!h.sur){h.sur=nmx[1];rest=nmx[2]}if(rest&&!/\d/.test(rest)){h.sur=rest.replace(/\s+/g,' ');continue}if(!rest)continue}
+if(!h){skip.push(line);continue}
+let lv='',left='';const quo=/車[牌號]\D{0,2}?[「"']?([A-Z0-9-]{4,8})[」"']?/i.exec(rest);
+for(const x of rest.replace(/^車[位號]\s*/,'').toUpperCase().split(/[\s,、;]+/).filter(Boolean)){let a;
+if(a=/^B([1-4])F?-?(\d{2,4}(?:-\d{1,2})?)$/.exec(x)){lv='B'+a[1]+'-';h.spaces.push(x)}
+else if(/^\d{2,4}(-\d{1,2})?$/.test(x)&&(lv||!/^\d{4}$/.test(x)))h.spaces.push(lv+x);
+else if(/^\d{4}$/.test(x)||/^(?=.*[A-Z])(?=.*\d)[A-Z0-9]{2,4}-?[A-Z0-9]{2,5}$/.test(x))h.plates.push(x);else left+=x}
+if(left){h.memo.push(rest);if(quo&&!h.plates.includes(quo[1].toUpperCase()))h.plates.push(quo[1].toUpperCase())}}
+const res=out.map((h,i)=>({...h,id:i+1,memo:h.memo.join('；'),spaces:split(h.spaces.join(' '),'spaces'),plates:split(h.plates.join(' '),'plates')})),dup=[];
+for(const [k,n] of F.slice(2,4)){const at={};res.forEach(h=>h[k].forEach(x=>(at[norm(x)]??=[]).push([x,nm(h)])));Object.values(at).forEach(l=>l.length>1&&dup.push(`${n} ${l[0][0]} 同時在 ${l.map(y=>y[1]).join('、')}`))}
+return{res,skip,dup,odd:res.filter(h=>!parse(h.unit)).map(h=>h.unit)}};
+const lib=()=>window.JSZip?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='jszip.min.js';e.onload=ok;e.onerror=()=>no(Error('讀檔工具載入失敗，請檢查網路，或改用貼上'));document.head.append(e)});
+const xml=t=>new DOMParser().parseFromString(t,'application/xml'),all=(e,n)=>[...e.getElementsByTagNameNS('*',n)];
+const text=b=>{const u=new Uint8Array(b);if(u[0]==255&&u[1]==254)return new TextDecoder('utf-16le').decode(b);try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{return new TextDecoder('big5').decode(b)}};
+const readFile=async f=>{const ext=f.name.split('.').pop().toLowerCase();if(f.size>1e7)throw Error('檔案太大，請小於 10 MB');const b=await f.arrayBuffer();
+if(ext=='txt')return text(b);if(ext=='csv')return text(b).replace(/"/g,'').replace(/,/g,' ');
+if(ext!='docx'&&ext!='xlsx')throw Error('不支援這種檔案，請用 .docx、.xlsx、.csv 或 .txt');
+await lib();let z;try{z=await JSZip.loadAsync(b)}catch{throw Error('檔案打不開，可能有密碼或已損壞')}const get=async p=>{const e=z.file(p);return e?xml(await e.async('string')):null};
+const run=e=>[...e.childNodes].map(c=>c.localName=='t'?c.textContent:c.localName=='br'||c.localName=='cr'?'\n':c.localName=='tab'?' ':['r','hyperlink','ins','smartTag','sdt','sdtContent'].includes(c.localName)?run(c):'').join('');
+if(ext=='docx'){const d=await get('word/document.xml');if(!d)throw Error('這不是有效的 Word 檔');const walk=e=>[...e.childNodes].map(c=>c.localName=='p'?run(c)+'\n':c.localName=='tr'?all(c,'tc').map(t=>all(t,'p').map(run).join(' ')).join(' ')+'\n':c.childNodes.length?walk(c):'').join('');return walk(all(d,'body')[0])}
+const ss=await get('xl/sharedStrings.xml'),str=ss?all(ss,'si').map(i=>all(i,'t').filter(t=>t.parentNode.localName!='rPh').map(t=>t.textContent).join('')):[];let o='';
+for(const p of Object.keys(z.files).filter(p=>/^xl\/worksheets\/sheet\d+\.xml$/.test(p)).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))){for(const w of all(await get(p),'row'))o+=all(w,'c').map(c=>{const v=all(c,'v')[0]?.textContent??'';return c.getAttribute('t')=='s'?str[+v]??'':c.getAttribute('t')=='inlineStr'?all(c,'t').map(t=>t.textContent).join(''):v}).join(' ')+'\n'}return o};
+let got=null;const merge=(a,b)=>{let l=a.map(h=>({...h})),id=Math.max(0,...a.map(h=>h.id));const un=(k,x,y)=>split([...x,...y].join(' '),k);for(const n of b){const m=l.filter(h=>units(n).some(u=>own(h,u)));if(!m.length){l.push({...n,id:++id});continue}const t=m[0];for(const o of [...m.slice(1),n]){t.joint=[...new Set([...units(t),...units(o)])].filter(u=>u!=t.unit);t.spaces=un('spaces',t.spaces,o.spaces);t.plates=un('plates',t.plates,o.plates);t.sur=t.sur||o.sur;t.live=t.live||o.live;if(o.memo&&!t.memo.includes(o.memo))t.memo=[t.memo,o.memo].filter(Boolean).join('；')}l=l.filter(h=>h===t||!m.includes(h))}return l};
+const rst=()=>{got=null;$('sum').textContent='';$('pgo').textContent='讀取'};
+$('im').onclick=()=>{$('raw').value='';rst();$('ml').hidden=!homes.length;$('md').value=homes.length?'m':'r';$('pd').showModal()};$('raw').oninput=rst;$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;rst();$('raw').value='';$('sum').textContent='讀取中…';try{const t=await readFile(f);$('raw').value=t.replace(/\n{3,}/g,'\n\n').trim();$('pgo').click()}catch(x){$('sum').textContent=x.message}e.target.value=''};$('pcx').onclick=()=>{$('raw').value='';$('pd').close()};
+$('pgo').onclick=()=>{if(got){old=homes;homes=$('md').value=='m'?merge(homes,got.res):got.res;$('raw').value='';$('q').value=$('fb').value=$('fs').value='';$('pd').close();commit();toast(`完成，目前共 ${homes.length} 戶`,1);return}
+const g=parseAll($('raw').value);if(!g.res.length){$('sum').textContent='沒有找到戶號，請確認格式像 C1-09';return}got=g;const b=g.res.reduce((n,h)=>n+bads(h),0);
+$('sum').textContent=[`讀到 ${g.res.length} 戶，${sum(g.res,'spaces')} 個車位，${sum(g.res,'plates')} 台車`,b&&`${b} 項待確認，放進清單後可用「待確認」篩選`,g.odd.length&&`戶號不完整：${g.odd.join('、')}`,...g.dup,g.skip.length&&`沒讀入 ${g.skip.length} 行：\n${g.skip.slice(0,8).join('\n')}`].filter(Boolean).join('\n');$('pgo').textContent='放進清單'};
+$('ja').onclick=()=>addJ();$('q').oninput=draw;$('fb').onchange=$('fs').onchange=draw;$('bld').onchange=()=>{floors();pick()};$('flr').onchange=pick;$('unit').oninput=fullU;$('unit').onchange=pick;
+const bo=Object.keys(BL).map(b=>`<option>${b}</option>`).join('')+'<option value="*">其他</option>';$('fb').innerHTML='<option value="">全部棟別</option><option value="!">待確認</option>'+bo;$('bld').innerHTML='<option value="">選擇</option>'+bo;$('spaces').oninput=$('plates').oninput=cnt;
+$('list').onclick=e=>{const b=e.target.closest('button');if(b)open(homes.find(h=>h.id==b.dataset.id))};
+$('add').onclick=()=>open(null);$('cx').onclick=()=>$('ed').close();
+$('f').onsubmit=e=>{e.preventDefault();const was=cur;pick();if(cur!==was)return;const bad=m=>{$('err').textContent=m},v={unit:getU(),sur:$('sur').value.trim(),memo:$('memo').value.trim(),live:getL(),joint:[...new Set(getJ())],spaces:split($('spaces').value,'spaces'),plates:split($('plates').value,'plates')};
+if(!v.unit)return bad('請選擇棟別和樓層');
+const oth=homes.filter(h=>h!==cur);if(oth.some(h=>own(h,v.unit)))return bad('這個戶號已經登記過');if(v.joint.includes(''))return bad('通戶還沒選樓層，不需要的話請按 × 移除');if(v.joint.includes(v.unit))return bad('通戶不能選自己這一戶');for(const u of v.joint){const o=oth.find(h=>own(h,u));if(o)return bad(u+' 已登記在 '+nm(o)+'，請先處理那一筆')}
+for(const [k,n] of F.slice(2,4))for(const c of v[k]){const o=oth.find(h=>h[k].some(x=>norm(x)==norm(c)));if(o)return bad(`${n} ${c} 已登記在 ${nm(o)}`)}
+old=homes;homes=cur?homes.map(h=>h===cur?{...v,id:h.id}:h):[...homes,{...v,id:Math.max(0,...homes.map(h=>h.id))+1}];$('ed').close();commit();toast(cur?'已修改':'已新增',1)};
+$('rm').onclick=()=>{old=homes;homes=homes.filter(h=>h!==cur);$('ed').close();commit();toast('已刪除 '+cur.unit,1)};
+$('undo').onclick=()=>{homes=old;commit();$('toast').hidden=true};
+$('cols').innerHTML=F.map(([k,n])=>`<label><input type="checkbox" id="c-${k}" ${k=='sur'||k=='live'?'':'checked'}>${n}</label>`).join('');
+const wt={unit:29,sur:15,spaces:27,plates:35,live:17},per={unit:1,spaces:2,plates:2},val=(h,k)=>k=='unit'?units(h).sort():h[k];
+const lines=(h,cols)=>Math.max(1,...cols.map(([k])=>per[k]?Math.ceil(val(h,k).length/per[k]):1));
+const pic=(list,cols,pg,all)=>new Promise(res=>{const R=66,P=22,W=1080,H=230+list.reduce((n,h)=>n+lines(h,cols)*R+P,0)+80,c=document.createElement('canvas'),x=c.getContext('2d'),ft='"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';c.width=W;c.height=H;
+x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#0a56b8';x.fillRect(0,0,W,140);x.fillStyle='#fff';x.textBaseline='middle';x.font='700 56px '+ft;x.fillText('車位登記',48,72);
+const d=new Date();x.font='32px '+ft;x.textAlign='right';x.fillText(`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`+(all>1?`　${pg}/${all}`:''),W-48,74);x.textAlign='left';
+const t=cols.reduce((n,[k])=>n+wt[k],0);let X=48;const pos=cols.map(([k,n])=>{const w=(W-96)*wt[k]/t,o={k,n,x:X,w};X+=w;return o});
+x.fillStyle='#55606c';x.font='600 32px '+ft;pos.forEach(o=>x.fillText(o.n,o.x,188));let y=230;
+list.forEach((h,j)=>{const hh=lines(h,cols)*R+P;if(j%2==0){x.fillStyle='#eef2f6';x.fillRect(0,y,W,hh)}x.fillStyle='#10161d';pos.forEach(({k,x:px,w})=>{const p=per[k]||1,l=per[k]?val(h,k):[h[k]||(k=='live'?'未入住':'—')];x.font=(k=='unit'||k=='plates'?'700':'500')+' 34px '+ft;(l.length?l:['—']).forEach((v,i)=>x.fillText(v,px+i%p*w/p,y+P/2+R/2+Math.floor(i/p)*R,w/p-14))});y+=hh});
+x.fillStyle='#55606c';x.font='28px '+ft;x.fillText(`共 ${sum(list,'spaces')} 車位，${sum(list,'plates')} 台車`+($('es').value?'　｜　只含'+$('es').value+'住戶':'')+($('es').value||cols.some(([k])=>k=='live')?'　｜　僅供內部核對，請勿外傳':''),48,H-38);const z=atob(c.toDataURL('image/png').split(',')[1]);res(new Blob([Uint8Array.from(z,q=>q.charCodeAt(0))],{type:'image/png'}))});
+const make=async()=>{const me=++run,cols=F.filter(([k])=>$('c-'+k).checked),s=shown($('es').value);$('scope').textContent=$('q').value||$('fb').value||$('es').value?`只匯出目前篩選到的 ${s.length} 戶，包含這些住戶的所有車位和車號`:`匯出全部 ${s.length} 戶。想只匯出部分，先搜尋或選棟別再按匯出。`;
+if(!s.length||!cols.length){$('pics').textContent=s.length?'請至少勾選一個欄位':'沒有可匯出的資料';return}
+$('pics').textContent='正在產生圖片…';const pgs=[[]];let n=0;for(const h of s){const m=lines(h,cols);if(n&&n+m>20){pgs.push([]);n=0}pgs.at(-1).push(h);n+=m}
+const bl=[];for(const [i,p] of pgs.entries())bl.push(await pic(p,cols,i+1,pgs.length));if(me!=run)return;
+urls.forEach(u=>URL.revokeObjectURL(u));urls=bl.map(b=>URL.createObjectURL(b));$('pics').innerHTML=urls.map((u,i)=>`<img src="${u}" alt="匯出圖片第 ${i+1} 張">`+`<button class="go" data-i="${i}">分享或儲存這張圖片</button>`).join('');
+$('pics').onclick=async e=>{const b=e.target.closest('button');if(!b)return;try{await give(new File([bl[b.dataset.i]],`車位登記-${+b.dataset.i+1}.png`,{type:'image/png'}))}catch{toast('沒有成功，可以長按圖片儲存')}}};
+$('cols').onchange=$('es').onchange=make;$('out').onclick=()=>{$('es').value=$('fs').value;$('ex').showModal();make()};$('exx').onclick=()=>$('ex').close();
+const give=async f=>{if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e.name=='AbortError')return false;throw e}}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true};
+// --- encrypted storage: AES-GCM, key from the password (PBKDF2). Only ciphertext reaches the disk.
+const IT=600000,b64=u=>{let t='';new Uint8Array(u).forEach(x=>t+=String.fromCharCode(x));return btoa(t)},un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const mkKey=async(pw,salt,it=IT)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const seal=async(k,salt,o)=>{const iv=crypto.getRandomValues(new Uint8Array(12));return{app:'parking-registry',v:1,it:IT,salt:b64(salt),iv:b64(iv),data:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o))))}};
+const unseal=async(k,r)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(r.iv)},k,un64(r.data))));
+const db=new Promise((ok,no)=>{const q=indexedDB.open('parking',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const dbGet=async()=>{const d=await db;return new Promise((ok,no)=>{const q=d.transaction('s').objectStore('s').get('main');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})};
+const dbPut=async v=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('s','readwrite');t.objectStore('s').put(v,'main');t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})};
+let key_=null,salt_=null,meta={},chain=Promise.resolve();
+const save=()=>{const k=key_,sa=salt_,o={homes,meta:{...meta}};return chain=chain.catch(()=>{}).then(async()=>dbPut(await seal(k,sa,o)))};
+const commit=()=>{meta.dirty=(meta.dirty||0)+1;draw();hint();save().catch(()=>toast('沒有存成功，請先備份，再重新打開確認'))};
+const hint=()=>{const d=meta.last?Math.floor((Date.now()-meta.last)/864e5):null;$('hint').textContent=!homes.length?'資料加密存在這支手機':meta.dirty&&(d===null||d>=7)?'有資料還沒備份，請到設定備份':'資料加密存在這支手機';$('bk').textContent=(meta.last?'上次備份：'+new Date(meta.last).toLocaleString('zh-TW',{dateStyle:'medium',timeStyle:'short'}):'還沒有備份過')+(meta.dirty?`，之後改過 ${meta.dirty} 次`:'')+'。刪掉主畫面圖示或清除瀏覽資料，手機上的資料就會消失，請定期備份。'};
+const clean=l=>l.map((h,i)=>({id:i+1,unit:String(h.unit||''),sur:String(h.sur||''),live:h.live=='已入住'?'已入住':'',memo:String(h.memo||''),joint:(h.joint||[]).map(String),spaces:(h.spaces||[]).map(String),plates:(h.plates||[]).map(String)}));
+let fresh=true;const enter=(k,sa,o)=>{key_=k;salt_=sa;homes=clean(o.homes||[]);meta=o.meta||{};old=null;$('p1').value=$('p2').value='';$('lerr').textContent='';$('lock').hidden=true;$('q').value=$('fb').value=$('fs').value='';draw();hint();navigator.storage?.persist?.()};
+const showLock=async()=>{const rec=await dbGet();fresh=!rec;$('p2l').hidden=!fresh;$('p1').autocomplete=fresh?'new-password':'current-password';$('lgo').textContent=fresh?'建立並開始使用':'打開';$('lmsg').textContent=fresh?'第一次使用，請設定密碼（至少 8 個字）。忘記密碼就無法救回資料，請記好。':'請輸入密碼';
+$('ios').hidden=!(fresh&&/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone);$('lock').hidden=false};
+const lock=async()=>{if(!key_)return;await chain.catch(()=>{});key_=salt_=null;homes=[];old=cur=null;meta={};got=null;$('raw').value='';run++;urls.forEach(u=>URL.revokeObjectURL(u));urls=[];$('pics').textContent='';document.querySelectorAll('dialog[open]').forEach(d=>d.close());['unit','sur','memo','spaces','plates','q','rp','c0','c1','c2'].forEach(i=>$(i).value='');$('sum').textContent='';$('edh').textContent='';$('toast').hidden=true;$('tmsg').textContent='';draw();await showLock()};
+let busy=false;$('lf').onsubmit=async e=>{e.preventDefault();if(busy)return;const pw=$('p1').value,er=m=>$('lerr').textContent=m;if(fresh){if(pw.length<8)return er('密碼至少要 8 個字');if(pw!=$('p2').value)return er('兩次輸入的密碼不一樣')}else if(!pw)return er('請輸入密碼');
+busy=true;er('處理中…');try{if(fresh){const sa=crypto.getRandomValues(new Uint8Array(16)),k=await mkKey(pw,sa),o={homes:[],meta:{}};await dbPut(await seal(k,sa,o));enter(k,sa,o)}else{const rec=await dbGet(),sa=un64(rec.salt),k=await mkKey(pw,sa,rec.it);let o;try{o=await unseal(k,rec)}catch{er('密碼不對');$('p1').select();return}enter(k,sa,o)}}catch{er('這個瀏覽器無法儲存資料，請關閉私密瀏覽，或確認手機還有空間')}finally{busy=false}};
+$('set').onclick=()=>{hint();$('sd').showModal()};$('sx').onclick=()=>$('sd').close();$('lnow').onclick=lock;
+$('bgo').onclick=async()=>{try{const d=new Date(),f=new File([JSON.stringify(await seal(key_,salt_,{homes,meta:{}}))],`車位備份-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`,{type:'application/json'});if(await give(f)){meta={last:Date.now(),dirty:0};await save();hint();$('sd').close();toast('備份檔已交出，請確認有存好')}}catch{$('sd').close();toast('備份沒有成功，請再試一次')}};
+const openR=()=>{$('rf').reset();$('rn').textContent='選擇備份檔';$('rerr').textContent='';$('sd').close();$('rd').showModal()};$('bre').onclick=$('lre').onclick=openR;$('rx').onclick=()=>$('rd').close();$('rfile').onchange=e=>$('rn').textContent=e.target.files[0]?.name||'選擇備份檔';
+$('rf').onsubmit=async e=>{e.preventDefault();const er=m=>$('rerr').textContent=m,f=$('rfile').files[0];if(!f)return er('請選擇備份檔');if(!$('rp').value)return er('請輸入備份時的密碼');let rec;try{rec=JSON.parse(await f.text());if(rec.app!='parking-registry'||!(rec.it>=1e5&&rec.it<=5e6))throw 0}catch{return er('這不是車位登記的備份檔')}er('處理中…');
+let k,sa,o;try{sa=un64(rec.salt);k=await mkKey($('rp').value,sa,rec.it);o=await unseal(k,rec)}catch{return er('密碼不對，或備份檔已損壞')}try{await chain.catch(()=>{});if(rec.it!=IT)k=await mkKey($('rp').value,sa);const n={homes:clean(o.homes),meta:{last:Date.now(),dirty:0}};await dbPut(await seal(k,sa,n));$('rf').reset();$('rd').close();enter(k,sa,n);toast(`已還原 ${homes.length} 戶`)}catch{er('沒有存成功，原本的資料沒有變動')}};
+$('cpw').onclick=()=>{$('cf').reset();$('cerr').textContent='';$('sd').close();$('cd').showModal()};$('cxx').onclick=()=>$('cd').close();
+$('cf').onsubmit=async e=>{e.preventDefault();const er=m=>$('cerr').textContent=m;if($('c1').value.length<8)return er('新密碼至少要 8 個字');if($('c1').value!=$('c2').value)return er('兩次輸入的新密碼不一樣');er('處理中…');await chain.catch(()=>{});const rec=await dbGet();try{await unseal(await mkKey($('c0').value,un64(rec.salt),rec.it),rec)}catch{return er('目前密碼不對')}
+const sa=crypto.getRandomValues(new Uint8Array(16)),k=await mkKey($('c1').value,sa),pk=key_,ps=salt_;key_=k;salt_=sa;meta.dirty=(meta.dirty||0)+1;try{await save();$('cf').reset();$('cd').close();hint();toast('密碼已更改，請重新備份')}catch{key_=pk;salt_=ps;er('沒有存成功，密碼沒有變動')}};
+let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(key_&&away&&Date.now()-away>18e4)lock()});
+draw();showLock().catch(()=>$('lmsg').textContent='這個瀏覽器無法儲存資料，請關閉私密瀏覽後再試');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
